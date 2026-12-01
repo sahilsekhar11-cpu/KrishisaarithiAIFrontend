@@ -20,6 +20,15 @@ async function request(path, options = {}) {
     headers,
   });
 
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const hint =
+      API_BASE === '/api' && window.location.hostname !== 'localhost'
+        ? 'Backend API is not connected. Set VITE_API_URL to your Render backend URL in Vercel Environment Variables and Redeploy.'
+        : `Server returned non-JSON response (${res.status}) from ${API_BASE}${path}.`;
+    throw new Error(hint);
+  }
+
   const data = await res.json().catch(() => ({ ok: false, error: 'Invalid JSON response from server.' }));
   if (!res.ok || data.ok === false) {
     const err = new Error(data.error || `Request failed with status ${res.status}`);
